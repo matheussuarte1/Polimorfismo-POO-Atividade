@@ -4,16 +4,25 @@ from abc import ABC, abstractmethod
 # ------------------ CLASSES BASE ------------------ #
 
 class Hero(ABC):
-    def __init__(self, name, level, ataque=0, defesa=0, hp = 0):
+    def __init__(self, name, level, ataque=0, defesa=0, hp=0):
         self.name = name
         self.level = level
         self.ataque = ataque
         self.defesa = defesa
         self.hp = hp + self.level * 10
+        self.habilidade_ativa = False
 
     @abstractmethod
     def habilidade(self):
         pass
+
+    def tentar_usar_habilidade(self):
+        if not self.habilidade_ativa and random.random() < 0.3:
+            self.habilidade()
+            self.habilidade_ativa = True
+
+    def resetar_habilidade(self):
+        self.habilidade_ativa = False
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self.name}, Lvl:{self.level}, HP:{self.hp})"
@@ -26,86 +35,111 @@ class Enemy(ABC):
         self.ataque = ataque
         self.defesa = defesa
         self.hp = hp
+        self.habilidade_ativa = False
+
     @abstractmethod
     def habilidade(self):
         pass
 
+    def tentar_usar_habilidade(self):
+        if not self.habilidade_ativa and random.random() < 0.3:
+            self.habilidade()
+            self.habilidade_ativa = True
+
+    def resetar_habilidade(self):
+        self.habilidade_ativa = False
+
     def __repr__(self):
         return f"{self.__class__.__name__}({self.name}, Lvl:{self.level}, HP:{self.hp})"
-
 
 # ------------------ HERÓIS ------------------ #
 
 class Warrior(Hero):
-    def __init__(self, name, level, ataque=10, defesa=8, hp=100, esquiva=30, arma="Espada"):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.esquiva = esquiva
-        self.arma = arma
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=10, defesa=8, hp=100)
     
     def habilidade(self):
-        print(f"🗡️ O Guerreiro {self.name} utilizou o Grito de Guerra! Defesa dobrada temporariamente.")
+        print(f"🗡️ O Guerreiro {self.name} usou Grito de Guerra! Defesa dobrada neste turno.")
         self.defesa *= 2
+
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.defesa //= 2
+            self.habilidade_ativa = False
 
 
 class Archer(Hero):
-    def __init__(self, name, level, ataque=8, defesa=5, hp=80, precisao=10, arma="Arco"):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.precisao = precisao
-        self.arma = arma
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=8, defesa=5, hp=80)
 
     def habilidade(self):
-        print(f"🏹 O Arqueiro {self.name} usou Mira Perfeita! Ataque aumentado.")
+        print(f"🏹 O Arqueiro {self.name} usou Mira Perfeita! Ataque aumentado neste turno.")
         self.ataque += 5
+
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.ataque -= 5
+            self.habilidade_ativa = False
 
 
 class Mage(Hero):
-    def __init__(self, name, level, ataque=12, defesa=4, hp=70, magic_damage=15, arma="Cajado"):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.magic_damage = magic_damage
-        self.arma = arma
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=12, defesa=4, hp=70)
+        self.magic_damage = 15
 
     def habilidade(self):
-        print(f"✨ O Mago {self.name} lançou uma explosão mágica! Ataque aumentado significativamente.")
+        print(f"✨ O Mago {self.name} lançou Explosão Mágica! Ataque aumentado neste turno.")
         self.ataque += self.magic_damage
 
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.ataque -= self.magic_damage
+            self.habilidade_ativa = False
 
 # ------------------ INIMIGOS ------------------ #
 
 class Ogre(Enemy):
-    def __init__(self, name, level, ataque=6, defesa=10, hp=120, arma="Clava"):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.arma = arma
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=6, defesa=10, hp=120)
 
     def habilidade(self):
-        print(f"💢 O Ogro {self.name} ficou furioso! Ataque aumentado.")
+        print(f"💢 O Ogro {self.name} ficou furioso! Ataque e defesa aumentados neste turno.")
         self.ataque += 4
         self.defesa += 4
 
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.ataque -= 4
+            self.defesa -= 4
+            self.habilidade_ativa = False
+
 
 class Witch(Enemy):
-    def __init__(self, name, level, ataque=10, defesa=6, hp=100, arma="Cajado"):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.arma = arma
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=10, defesa=6, hp=100)
 
     def habilidade(self):
-        print(f"🔮 A Bruxa {self.name} conjurou uma magia poderosa! Ataque aumentado.")
+        print(f"🔮 A Bruxa {self.name} conjurou magia poderosa! Ataque aumentado neste turno.")
         self.ataque += 5
+
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.ataque -= 5
+            self.habilidade_ativa = False
 
 
 class Dragon(Enemy):
-    def __init__(self, name, level, ataque=30, defesa=20, hp=250):
-        super().__init__(name, level, ataque, defesa, hp)
-        self.habilidade_ativa = False
+    def __init__(self, name, level):
+        super().__init__(name, level, ataque=30, defesa=20, hp=250)
 
     def habilidade(self):
-        print(f"🔥 O Dragão {self.name} cuspiu fogo em fúria! Ataque aumentado muito!")
+        print(f"🔥 O Dragão {self.name} entrou em fúria! Ataque aumentado neste turno.")
         self.ataque += 10
 
+    def resetar_habilidade(self):
+        if self.habilidade_ativa:
+            self.ataque -= 10
+            self.habilidade_ativa = False
 
 # ------------------ DADOS ------------------ #
 
@@ -135,56 +169,39 @@ inimigos_dados = [
     ("Sillas", 22, Witch)
 ]
 
+# Criar objetos
 herois = [classe(name, level) for name, level, classe in herois_dados]
 inimigos = [classe(name, level) for name, level, classe in inimigos_dados]
 
-# Embaralhar
 random.shuffle(herois)
 random.shuffle(inimigos)
 
 # ------------------ FUNÇÕES DE COMBATE ------------------ #
 
 def calcular_dano(atacante, defensor):
-    ataque_temp = atacante.ataque
-    defesa_temp = defensor.defesa
-
-    # Aplicar habilidades temporárias
-    if hasattr(atacante, "habilidade_ativa") and atacante.habilidade_ativa:
-        if isinstance(atacante, Warrior):
-            defesa_temp *= 2
-        elif isinstance(atacante, Archer):
-            ataque_temp += 5
-        elif isinstance(atacante, Mage):
-            ataque_temp += atacante.magic_damage
-        atacante.habilidade_ativa = False  # efeito só para este turno
-
-    dano = ataque_temp - (defesa_temp * 0.5)
+    dano = atacante.ataque - (defensor.defesa * 0.5)
     if dano < 1:
         dano = 1
     defensor.hp -= dano
     print(f"{atacante.name} causa {dano:.1f} de dano em {defensor.name}! (HP restante: {defensor.hp:.1f})")
 
 
-def tentar_usar_habilidade(personagem):
-    chance = 0.3  # 30% de chance
-    if random.random() < chance:
-        personagem.habilidade()
-        personagem.habilidade_ativa = True
-
 def combate_turno(heroi, inimigo):
     print(f"\n⚔️ {heroi.name} (HP {heroi.hp}) vs {inimigo.name} (HP {inimigo.hp}) ⚔️")
 
     while heroi.hp > 0 and inimigo.hp > 0:
         # Turno do herói
-        tentar_usar_habilidade(heroi)
+        heroi.tentar_usar_habilidade()
         calcular_dano(heroi, inimigo)
+        heroi.resetar_habilidade()
         if inimigo.hp <= 0:
             print(f"💀 {inimigo.name} foi derrotado!")
             return "heroi"
         
         # Turno do inimigo
-        tentar_usar_habilidade(inimigo)
+        inimigo.tentar_usar_habilidade()
         calcular_dano(inimigo, heroi)
+        inimigo.resetar_habilidade()
         if heroi.hp <= 0:
             print(f"💀 {heroi.name} foi derrotado!")
             return "inimigo"
